@@ -36,9 +36,35 @@ app.get("/", (req, res) => {
 });
 
 app.get("/api", (req, res) => {
-  let ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
-  res.send(`Your IP address is: ${ip}`);
-  console.log(ip);
+  const forwardedIps = req.headers["x-forwarded-for"];
+
+  let clientIp = req.socket.remoteAddress;
+  let proxyIps = [];
+
+  if (forwardedIps) {
+    const allIps = forwardedIps.split(",").map((ip) => ip.trim());
+
+    clientIp = allIps[0];
+    proxyIps = allIps.slice(1);
+  }
+
+  const timestamp = new Date().toISOString();
+  const userAgent = req.headers["user-agent"] || "Not provided";
+  const referer = req.headers["referer"] || "Not provided";
+
+  res.send(`Your IP address is: ${clientIp}`);
+
+  console.log("--- New API Request ---");
+  console.log(`Timestamp: ${timestamp}`);
+  console.log(`Client IP: ${clientIp}`);
+  if (proxyIps.length > 0) {
+    console.log(`Proxy IPs: ${proxyIps.join(", ")}`);
+  } else {
+    console.log("No proxies detected.");
+  }
+  console.log(`User-Agent: ${userAgent}`);
+  console.log(`Referer: ${referer}`);
+  console.log("-----------------------");
 });
 
 const port = process.env.PORT || PORT || 5500;
