@@ -21,7 +21,7 @@ export const signUp = async (req, res, next) => {
 
     const token = jwt.sign({ userId: newUser._id }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 
-    // Save in in-memory db for testing
+    // save in in-memory db for testing
     db.push(newUser);
 
     res.status(201).json({
