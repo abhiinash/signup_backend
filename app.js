@@ -38,6 +38,7 @@ app.get("/", (req, res) => {
 app.get("/api", (req, res) => {
   let ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
   res.send(`Your IP address is: ${ip}`);
+  console.log(ip);
 });
 
 const port = process.env.PORT || PORT || 5500;
